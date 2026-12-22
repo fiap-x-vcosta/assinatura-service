@@ -1,2 +1,75 @@
 # assinatura-service
-Bounded context assinatura do FIAP X: planos versionados, assinatura e limites do plano
+
+Bounded context de planos, assinaturas e limites do plano do sistema FIAP X. Org [`fiap-x-vcosta`](https://github.com/fiap-x-vcosta).
+
+Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) — [ADR 008](https://github.com/fiap-x-vcosta/docs/blob/main/adrs/008-assinatura-limites-plano.md).
+
+## Escopo
+
+- Planos versionados identificados por nome único (`minimo`, `padrao`, `maximo`)
+- Uma assinatura por usuário, apontando para o plano; limites efetivos = versão vigente
+- Persistência em **PostgreSQL** / Cloud SQL
+- Sem object storage, FFmpeg, e-mail ou Pub/Sub
+- **Sem smoke próprio** — smoke via orquestração e2e
+- **Sem HTTPRoute público** — ClusterIP interno
+
+## Endpoints
+
+| Método | Path | Auth |
+|--------|------|------|
+| `GET` | `/assinatura/health` | anônimo (`200 OK` com banco; `503` sem) |
+
+## Layout
+
+| Peça | Papel |
+|------|--------|
+| `src/Domain` | `Plano`, `PlanoVersao`, `Assinatura` |
+| `src/Application` | Casos de uso MediatR |
+| `src/Infrastructure` | EF Core, migrations, seed |
+| `src/Api` | Health, Swagger |
+| `docs/modelo-de-dados.md` | ER e seed dos planos |
+| `tests/UnitTests` | Gate Coverlet ≥ 80% line/branch |
+| `tests/IntegrationTests` | HTTP + Testcontainers Postgres |
+| `.github/workflows/` | CI `ci-dotnet` |
+
+## Local
+
+```bash
+export NUGET_AUTH_TOKEN=…          # PAT read:packages
+dotnet restore assinatura-service.sln
+dotnet run --project src/Api/Api.csproj
+# → http://localhost:8080/assinatura/health
+# Swagger: http://localhost:8080/swagger
+```
+
+A connection string não fica em `appsettings.json` de produção. Em Development, `appsettings.Development.json` aponta para Postgres em `localhost:5432`.
+
+## Restore com `building-blocks`
+
+Autentique o feed GitHub Packages da org (PAT com `read:packages`, sem commitar o token):
+
+```bash
+dotnet nuget add source https://nuget.pkg.github.com/fiap-x-vcosta/index.json \
+  --name github \
+  --username SEU_USUARIO_GITHUB \
+  --password SEU_PAT \
+  --store-password-in-clear-text
+```
+
+O `nuget.config` mapeia o pacote `building-blocks` para o feed `github`.
+
+## Comandos
+
+```bash
+dotnet restore assinatura-service.sln
+dotnet build assinatura-service.sln -c Release
+dotnet test tests/UnitTests/UnitTests.csproj -c Release \
+  /p:CollectCoverage=true \
+  /p:CoverletOutputFormat=cobertura \
+  /p:Include=[Domain]*%2c[Application]*%2c[Infrastructure]*%2c[Api]* \
+  /p:ExcludeByFile=**/Program.cs%2c**/ServiceCollectionExtensions.cs%2c**/WebApplicationExtensions.cs%2c**/Migrations/**/*.cs%2c**/AppDbContextFactory.cs \
+  /p:Threshold=80 \
+  /p:ThresholdType=line%2Cbranch \
+  /p:ThresholdStat=minimum
+dotnet test tests/IntegrationTests/IntegrationTests.csproj -c Release
+```

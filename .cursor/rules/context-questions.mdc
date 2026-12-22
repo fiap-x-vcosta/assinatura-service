@@ -1,0 +1,11 @@
+---
+description: Nunca assumir contexto; perguntar antes de decisões ambíguas
+alwaysApply: true
+---
+
+# Contexto e perguntas
+
+- Nunca assumir requisitos, contratos HTTP, modelo de dados de plano/assinatura ou trade-offs de Cloud SQL quando estiverem ambíguos.
+- Antes de endurecer criação de assinatura, consulta de limites, versionamento de plano ou troca de plano: explicitar a dúvida e perguntar.
+- Preferir 1–2 perguntas críticas por vez; propor opções concretas quando houver caminhos válidos distintos.
+- Canon de produto: [`fiap-x-vcosta/docs`](https://github.com/fiap-x-vcosta/docs). Decisões deste repo: README + `docs/modelo-de-dados.md`.
