@@ -1,5 +1,6 @@
 using Api.Controllers.SystemApi.Assinaturas;
 using Api.Presenters;
+using Application.UseCases.Assinatura.Commands.AtribuirPlano;
 using Application.UseCases.Assinatura.Commands.CriarAssinatura;
 using Application.UseCases.Assinatura.Responses;
 using MediatR;
@@ -59,6 +60,51 @@ public sealed class AssinaturasControllerTests
         // Act
         var result = await controller.Criar(
             new CriarAssinaturaRequest { UserId = userId },
+            CancellationToken.None);
+
+        // Assert
+        Assert.IsType<OkObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task Atribuir_QuandoCria_Retorna201()
+    {
+        // Arrange
+        var userId = Guid.NewGuid();
+        var mediator = new Mock<IMediator>();
+        mediator
+            .Setup(m => m.Send(It.IsAny<AtribuirPlanoCommand>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new AtribuirPlanoResult { Limites = Limites(userId), Criada = true });
+
+        var controller = new AssinaturasController(mediator.Object, new LimitesPresenter());
+
+        // Act
+        var result = await controller.Atribuir(
+            userId,
+            new AtribuirPlanoRequest { Plano = "padrao" },
+            CancellationToken.None);
+
+        // Assert
+        var created = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(201, created.StatusCode);
+    }
+
+    [Fact]
+    public async Task Atribuir_QuandoTroca_Retorna200()
+    {
+        // Arrange
+        var userId = Guid.NewGuid();
+        var mediator = new Mock<IMediator>();
+        mediator
+            .Setup(m => m.Send(It.IsAny<AtribuirPlanoCommand>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new AtribuirPlanoResult { Limites = Limites(userId), Criada = false });
+
+        var controller = new AssinaturasController(mediator.Object, new LimitesPresenter());
+
+        // Act
+        var result = await controller.Atribuir(
+            userId,
+            new AtribuirPlanoRequest { Plano = "padrao" },
             CancellationToken.None);
 
         // Assert

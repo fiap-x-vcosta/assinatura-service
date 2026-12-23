@@ -1,4 +1,5 @@
 using Api.Presenters;
+using Application.UseCases.Assinatura.Commands.AtribuirPlano;
 using Application.UseCases.Assinatura.Commands.CriarAssinatura;
 using BuildingBlocks.Http.Auth;
 using MediatR;
@@ -20,6 +21,22 @@ public sealed class AssinaturasController(IMediator mediator, LimitesPresenter p
     {
         var result = await mediator.Send(
             new CriarAssinaturaCommand { UserId = request.UserId },
+            cancellationToken);
+
+        var body = presenter.Present(result.Limites);
+        return result.Criada
+            ? StatusCode(StatusCodes.Status201Created, body)
+            : Ok(body);
+    }
+
+    [HttpPut("{userId:guid}")]
+    public async Task<IActionResult> Atribuir(
+        Guid userId,
+        [FromBody] AtribuirPlanoRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(
+            new AtribuirPlanoCommand { UserId = userId, Plano = request.Plano },
             cancellationToken);
 
         var body = presenter.Present(result.Limites);

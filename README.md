@@ -19,7 +19,13 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) — [ADR 008](
 |--------|------|------|
 | `GET` | `/assinatura/health` | anônimo (`200 OK` com banco; `503` sem) |
 | `POST` | `/system/assinatura/assinaturas` | `X-Service-Key` (`201` cria no `minimo`; `200` se já existe) |
+| `PUT` | `/system/assinatura/assinaturas/{userId}` | `X-Service-Key` (`201` cria no plano do body; `200` troca o plano; `404` plano inexistente) |
 | `GET` | `/system/assinatura/limites/{userId}` | `X-Service-Key` (`200` limites do plano; `404` sem assinatura) |
+| `GET` | `/system/assinatura/planos` | `X-Service-Key` (array completo, sem paginação) |
+| `GET` | `/system/assinatura/planos/{nome}` | `X-Service-Key` (`200`; `404` se não existir) |
+| `POST` | `/system/assinatura/planos` | `X-Service-Key` (`201`; `409` se o nome já existir; `400` se limite inválido) |
+| `PUT` | `/system/assinatura/planos/{nome}` | `X-Service-Key` (substitui os 5 limites; nome imutável; `404` se não existir) |
+| `DELETE` | `/system/assinatura/planos/{nome}` | `X-Service-Key` (`204`; `409` se houver assinante; `404` se não existir) |
 
 ## Layout
 
@@ -28,13 +34,13 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) — [ADR 008](
 | `src/Domain` | `Plano`, `Assinatura` |
 | `src/Application` | Casos de uso MediatR |
 | `src/Infrastructure` | EF Core, migrations, seed |
-| `src/Api` | Health, Swagger, SystemApi (`assinaturas`, `limites`) |
+| `src/Api` | Health, Swagger, SystemApi (`assinaturas`, `limites`, `planos`) |
 | `docs/modelo-de-dados.md` | ER e seed dos planos |
 | `tests/UnitTests` | Gate Coverlet ≥ 80% line/branch |
 | `tests/IntegrationTests` | HTTP + Testcontainers Postgres |
 | `Dockerfile` | Multi-stage .NET 8 + secret NuGet BuildKit |
 | `docker-compose.yml` | Postgres 16 + API (profile `app`) |
-| `docs/requestly/` | Collection Requestly (health, POST assinatura, GET limites) |
+| `docs/requestly/` | Collection Requestly (health, assinaturas, limites, planos) |
 | `.github/workflows/` | CI `ci-dotnet` no PR; SonarCloud também no `push` da `main` |
 
 ## Local
@@ -57,7 +63,7 @@ docker compose --profile app up --build
 
 A connection string não fica em `appsettings.json` de produção. Em Development, `appsettings.Development.json` aponta para Postgres em `localhost:5436`. Portas no host: API `8088`, Postgres `5436`.
 
-Requestly: collection em [`docs/requestly/`](docs/requestly/) (`assinaturaBaseUrl`, `serviceAuthKey`). Defina `assinaturaBaseUrl=http://localhost:8088` no environment. `serviceAuthKey` deve coincidir com `SERVICE_AUTH_KEY` do `.env`. Sem rota pública na GCP — smoke canônico via e2e.
+Requestly: collection em [`docs/requestly/`](docs/requestly/) (`assinaturaBaseUrl`, `serviceAuthKey`). Defina `assinaturaBaseUrl=http://localhost:8088` no environment. `serviceAuthKey` deve coincidir com `SERVICE_AUTH_KEY` do `.env`. Sem rota pública na GCP — smoke canônico via e2e. Para o critério de edição: POST ou PUT de assinatura, PUT do plano, GET limites.
 
 ## Restore com `building-blocks`
 
