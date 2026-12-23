@@ -1,0 +1,44 @@
+# Guia para agentes — `assinatura-service` (FIAP X)
+
+Bounded context de planos, assinaturas e limites do sistema FIAP X. Org [`fiap-x-vcosta`](https://github.com/fiap-x-vcosta).
+
+## Antes de mudar código
+
+1. Não inventar requisito fora do [`docs`](https://github.com/fiap-x-vcosta/docs) + decisões já publicadas na org.
+2. **Git:** nunca commit/push direto em `main` — branch → PR → merge humano (ver [`.cursor/rules/git-workflow.mdc`](.cursor/rules/git-workflow.mdc)).
+3. Naming: proibida a string que combina o produto com “videos” em camel/kebab/snake.
+4. README autocontido na org — sem links para material fora do Git da org.
+5. Canon de produto: [`fiap-x-vcosta/docs`](https://github.com/fiap-x-vcosta/docs). **ADRs só no `docs`**.
+
+## Layout
+
+| Peça | Papel |
+|------|--------|
+| `src/Domain` | `Plano`, `Assinatura` |
+| `src/Application` | Casos de uso MediatR + ports |
+| `src/Infrastructure` | EF Core |
+| `src/Api` | Health, Swagger; Controllers `SystemApi/` |
+| `tests/UnitTests` | Unitários (gate Coverlet 80% line/branch por assembly) |
+| `tests/IntegrationTests` | HTTP + Testcontainers Postgres |
+| `docs/modelo-de-dados.md` | ER + seed |
+| `.github/workflows/` | `ci-dotnet` |
+| `nuget.config` | `building-blocks` → GitHub Packages (`%NUGET_AUTH_TOKEN%`) |
+
+Dependências apontam para dentro. Sem comentários narrativos em C#. Sem HTTPRoute público neste serviço. Smoke canônico via e2e.
+
+## Comandos
+
+```bash
+export NUGET_AUTH_TOKEN=… # PAT read:packages (GitHub Packages)
+dotnet restore assinatura-service.sln
+dotnet build assinatura-service.sln -c Release
+dotnet test tests/UnitTests/UnitTests.csproj -c Release \
+  /p:CollectCoverage=true \
+  /p:CoverletOutputFormat=cobertura \
+  /p:Include=[Domain]*%2c[Application]*%2c[Infrastructure]*%2c[Api]* \
+  /p:ExcludeByFile=**/Program.cs%2c**/ServiceCollectionExtensions.cs%2c**/WebApplicationExtensions.cs%2c**/Migrations/**/*.cs%2c**/AppDbContextFactory.cs \
+  /p:Threshold=80 \
+  /p:ThresholdType=line%2Cbranch \
+  /p:ThresholdStat=minimum
+dotnet test tests/IntegrationTests/IntegrationTests.csproj -c Release
+```
