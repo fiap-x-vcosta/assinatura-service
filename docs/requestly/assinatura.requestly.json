@@ -1,0 +1,167 @@
+{
+  "meta": {
+    "version": "1.1.0",
+    "exportedAt": "2026-12-23T00:00:00.000Z",
+    "exportedUsing": "Requestly API Client"
+  },
+  "records": [
+    {
+      "id": "a1800001-0000-4000-8000-000000000001",
+      "name": "assinatura-service",
+      "type": "collection",
+      "parentId": null,
+      "deleted": false,
+      "data": {
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a0",
+      "description": "Health, criação de assinatura e consulta de limites. Variáveis: assinaturaBaseUrl e serviceAuthKey. Sem rota pública GCP — smoke canônico via e2e."
+    },
+    {
+      "id": "a1800001-0000-4000-8000-000000000010",
+      "name": "01-health",
+      "type": "collection",
+      "parentId": "a1800001-0000-4000-8000-000000000001",
+      "deleted": false,
+      "data": {
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a0",
+      "description": "Health check (sem auth)."
+    },
+    {
+      "id": "a1800001-0000-4000-8000-000000000011",
+      "name": "health",
+      "type": "api",
+      "parentId": "a1800001-0000-4000-8000-000000000010",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{assinaturaBaseUrl}}/assinatura/health",
+          "method": "GET",
+          "headers": [],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "none"
+          },
+          "contentType": "none"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a0"
+    },
+    {
+      "id": "a1800001-0000-4000-8000-000000000020",
+      "name": "02-assinaturas",
+      "type": "collection",
+      "parentId": "a1800001-0000-4000-8000-000000000001",
+      "deleted": false,
+      "data": {
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a1",
+      "description": "Cria a assinatura no plano minimo (X-Service-Key). 201 na primeira vez; 200 se já existir."
+    },
+    {
+      "id": "a1800001-0000-4000-8000-000000000021",
+      "name": "POST assinatura",
+      "type": "api",
+      "parentId": "a1800001-0000-4000-8000-000000000020",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{assinaturaBaseUrl}}/system/assinatura/assinaturas",
+          "method": "POST",
+          "headers": [
+            {
+              "id": 1,
+              "key": "Content-Type",
+              "value": "application/json",
+              "isEnabled": true,
+              "description": ""
+            },
+            {
+              "id": 2,
+              "key": "X-Service-Key",
+              "value": "{{serviceAuthKey}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "raw",
+            "raw": "{\n  \"userId\": \"11111111-1111-1111-1111-111111111111\"\n}",
+            "rawContentType": "application/json"
+          },
+          "contentType": "raw"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a0"
+    },
+    {
+      "id": "a1800001-0000-4000-8000-000000000030",
+      "name": "03-limites",
+      "type": "collection",
+      "parentId": "a1800001-0000-4000-8000-000000000001",
+      "deleted": false,
+      "data": {
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a2",
+      "description": "Limites do plano da assinatura (X-Service-Key). Rode o POST antes com o mesmo userId."
+    },
+    {
+      "id": "a1800001-0000-4000-8000-000000000031",
+      "name": "GET limites",
+      "type": "api",
+      "parentId": "a1800001-0000-4000-8000-000000000030",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{assinaturaBaseUrl}}/system/assinatura/limites/11111111-1111-1111-1111-111111111111",
+          "method": "GET",
+          "headers": [
+            {
+              "id": 1,
+              "key": "X-Service-Key",
+              "value": "{{serviceAuthKey}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "none"
+          },
+          "contentType": "none"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a0"
+    }
+  ],
+  "environments": [],
+  "packages": []
+}

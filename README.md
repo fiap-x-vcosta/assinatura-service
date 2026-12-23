@@ -32,19 +32,32 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) — [ADR 008](
 | `docs/modelo-de-dados.md` | ER e seed dos planos |
 | `tests/UnitTests` | Gate Coverlet ≥ 80% line/branch |
 | `tests/IntegrationTests` | HTTP + Testcontainers Postgres |
+| `Dockerfile` | Multi-stage .NET 8 + secret NuGet BuildKit |
+| `docker-compose.yml` | Postgres 16 + API (profile `app`) |
+| `docs/requestly/` | Collection Requestly (health, POST assinatura, GET limites) |
 | `.github/workflows/` | CI `ci-dotnet` |
 
 ## Local
 
 ```bash
-export NUGET_AUTH_TOKEN=…          # PAT read:packages
-dotnet restore assinatura-service.sln
+cp .env.example .env
+export NUGET_AUTH_TOKEN=…          # PAT read:packages (docker build)
+
+# Só o Postgres (dotnet run no host)
+docker compose up db -d
 dotnet run --project src/Api/Api.csproj
 # → http://localhost:8080/assinatura/health
 # Swagger: http://localhost:8080/swagger
+
+# API + Postgres no Compose (porta 8088)
+docker compose --profile app up --build
+# → http://localhost:8088/assinatura/health
+# Swagger: http://localhost:8088/swagger
 ```
 
-A connection string não fica em `appsettings.json` de produção. Em Development, `appsettings.Development.json` aponta para Postgres em `localhost:5432`.
+A connection string não fica em `appsettings.json` de produção. Em Development, `appsettings.Development.json` aponta para Postgres em `localhost:5436`. Portas no host: API `8088`, Postgres `5436`.
+
+Requestly: collection em [`docs/requestly/`](docs/requestly/) (`assinaturaBaseUrl`, `serviceAuthKey`). Defina `assinaturaBaseUrl=http://localhost:8088` no environment. `serviceAuthKey` deve coincidir com `SERVICE_AUTH_KEY` do `.env`. Sem rota pública na GCP — smoke canônico via e2e.
 
 ## Restore com `building-blocks`
 
