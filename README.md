@@ -35,7 +35,7 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) — [ADR 008](
 | `Dockerfile` | Multi-stage .NET 8 + secret NuGet BuildKit |
 | `docker-compose.yml` | Postgres 16 + API (profile `app`) |
 | `docs/requestly/` | Collection Requestly (health, POST assinatura, GET limites) |
-| `.github/workflows/` | CI `ci-dotnet` |
+| `.github/workflows/` | CI `ci-dotnet` no PR; SonarCloud também no `push` da `main` |
 
 ## Local
 
