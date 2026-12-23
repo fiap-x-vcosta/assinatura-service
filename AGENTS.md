@@ -21,13 +21,14 @@ Bounded context de planos, assinaturas e limites do sistema FIAP X. Org [`fiap-x
 | `tests/UnitTests` | Unitários (gate Coverlet 80% line/branch por assembly) |
 | `tests/IntegrationTests` | HTTP + Testcontainers Postgres |
 | `docs/modelo-de-dados.md` | ER + seed |
+| `terraform/` | Cloud SQL + SM `assinatura-service-app-config` |
 | `Dockerfile` | BuildKit + secret `nuget_token` |
 | `docker-compose.yml` | Postgres 16 (5436) + API (profile `app`, 8088) |
 | `docs/requestly/` | Collection Requestly (só `records`) |
-| `.github/workflows/` | `ci-dotnet` |
+| `.github/workflows/` | `ci-dotnet` + `ci-terraform`; `tf-apply` / `tf-destroy` manuais |
 | `nuget.config` | `building-blocks` → GitHub Packages (`%NUGET_AUTH_TOKEN%`) |
 
-Dependências apontam para dentro. Sem comentários narrativos em C#. Sem HTTPRoute público neste serviço. Smoke canônico via e2e.
+Dependências apontam para dentro. Sem comentários narrativos em C#. Sem HTTPRoute público neste serviço. Apply/destroy GCP só com confirmação humana. Smoke canônico via e2e.
 
 ## Comandos
 
@@ -44,4 +45,9 @@ dotnet test tests/UnitTests/UnitTests.csproj -c Release \
   /p:ThresholdType=line%2Cbranch \
   /p:ThresholdStat=minimum
 dotnet test tests/IntegrationTests/IntegrationTests.csproj -c Release
+
+cd terraform
+terraform fmt -check
+terraform init -backend=false
+terraform validate
 ```
