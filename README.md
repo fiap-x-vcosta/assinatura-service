@@ -18,6 +18,8 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) — [ADR 008](
 | Método | Path | Auth |
 |--------|------|------|
 | `GET` | `/assinatura/health` | anônimo (`200 OK` com banco; `503` sem) |
+| `POST` | `/system/assinatura/assinaturas` | `X-Service-Key` (`201` cria no `minimo`; `200` se já existe) |
+| `GET` | `/system/assinatura/limites/{userId}` | `X-Service-Key` (`200` limites do plano; `404` sem assinatura) |
 
 ## Layout
 
@@ -26,7 +28,7 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) — [ADR 008](
 | `src/Domain` | `Plano`, `Assinatura` |
 | `src/Application` | Casos de uso MediatR |
 | `src/Infrastructure` | EF Core, migrations, seed |
-| `src/Api` | Health, Swagger |
+| `src/Api` | Health, Swagger, SystemApi (`assinaturas`, `limites`) |
 | `docs/modelo-de-dados.md` | ER e seed dos planos |
 | `tests/UnitTests` | Gate Coverlet ≥ 80% line/branch |
 | `tests/IntegrationTests` | HTTP + Testcontainers Postgres |
