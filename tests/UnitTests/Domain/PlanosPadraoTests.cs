@@ -13,7 +13,6 @@ public sealed class PlanosPadraoTests
         Assert.Equal("maximo", PlanosPadrao.NomeMaximo);
         Assert.NotEqual(PlanosPadrao.MinimoId, PlanosPadrao.PadraoId);
         Assert.NotEqual(PlanosPadrao.PadraoId, PlanosPadrao.MaximoId);
-        Assert.NotEqual(PlanosPadrao.MinimoVersaoId, PlanosPadrao.PadraoVersaoId);
-        Assert.Equal(DateTimeKind.Utc, PlanosPadrao.SeedCriadaEm.Kind);
+        Assert.NotEqual(Guid.Empty, PlanosPadrao.MinimoId);
     }
 }

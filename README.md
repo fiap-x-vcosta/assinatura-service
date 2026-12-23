@@ -6,8 +6,8 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) — [ADR 008](
 
 ## Escopo
 
-- Planos versionados identificados por nome único (`minimo`, `padrao`, `maximo`)
-- Uma assinatura por usuário, apontando para o plano; limites efetivos = versão vigente
+- Planos identificados por nome único (`minimo`, `padrao`, `maximo`), com os limites na própria oferta
+- Uma assinatura por usuário, apontando para o plano; limites efetivos = limites do plano
 - Persistência em **PostgreSQL** / Cloud SQL
 - Sem object storage, FFmpeg, e-mail ou Pub/Sub
 - **Sem smoke próprio** — smoke via orquestração e2e
@@ -23,7 +23,7 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) — [ADR 008](
 
 | Peça | Papel |
 |------|--------|
-| `src/Domain` | `Plano`, `PlanoVersao`, `Assinatura` |
+| `src/Domain` | `Plano`, `Assinatura` |
 | `src/Application` | Casos de uso MediatR |
 | `src/Infrastructure` | EF Core, migrations, seed |
 | `src/Api` | Health, Swagger |

@@ -14,7 +14,7 @@ Bounded context de planos, assinaturas e limites do sistema FIAP X. Org [`fiap-x
 
 | Peça | Papel |
 |------|--------|
-| `src/Domain` | `Plano`, `PlanoVersao`, `Assinatura` |
+| `src/Domain` | `Plano`, `Assinatura` |
 | `src/Application` | Casos de uso MediatR + ports |
 | `src/Infrastructure` | EF Core |
 | `src/Api` | Health, Swagger; Controllers `SystemApi/` |

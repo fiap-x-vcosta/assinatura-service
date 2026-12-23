@@ -8,7 +8,7 @@ namespace UnitTests.Infrastructure.Database;
 public sealed class AppDbContextTests
 {
     [Fact]
-    public void Model_ConfiguraPlanosVersoesEAssinaturas()
+    public void Model_ConfiguraPlanosEAssinaturas()
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
@@ -21,11 +21,9 @@ public sealed class AppDbContextTests
 
         // Assert
         Assert.NotNull(db.Model.FindEntityType(typeof(Plano)));
-        Assert.NotNull(db.Model.FindEntityType(typeof(PlanoVersao)));
         Assert.NotNull(db.Model.FindEntityType(typeof(Assinatura)));
         Assert.Equal(3, db.Planos.Count());
-        Assert.Equal(3, db.PlanoVersoes.Count());
-        Assert.Contains(db.Planos, p => p.Nome == PlanosPadrao.NomeMinimo);
-        Assert.Contains(db.PlanoVersoes, v => v.Id == PlanosPadrao.MaximoVersaoId && v.ClassePrioridade == 0);
+        Assert.Contains(db.Planos, p => p.Nome == PlanosPadrao.NomeMinimo && p.MaxVideoMb == 500);
+        Assert.Contains(db.Planos, p => p.Id == PlanosPadrao.MaximoId && p.ClassePrioridade == 0);
     }
 }
