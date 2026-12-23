@@ -24,6 +24,6 @@ public sealed class AppDbContextTests
         Assert.NotNull(db.Model.FindEntityType(typeof(Assinatura)));
         Assert.Equal(3, db.Planos.Count());
         Assert.Contains(db.Planos, p => p.Nome == PlanosPadrao.NomeMinimo && p.MaxVideoMb == 500);
-        Assert.Contains(db.Planos, p => p.Id == PlanosPadrao.MaximoId && p.ClassePrioridade == 0);
+        Assert.Contains(db.Planos, p => p.Nome == PlanosPadrao.NomeMaximo && p.ClassePrioridade == 0);
     }
 }

@@ -32,8 +32,8 @@ public sealed class AssinaturaLimitesTests(CustomWebApplicationFactory factory)
 
         var body = await limites.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(userId, body.GetProperty("userId").GetGuid());
-        Assert.Equal(PlanosPadrao.MinimoId, body.GetProperty("planoId").GetGuid());
         Assert.Equal(PlanosPadrao.NomeMinimo, body.GetProperty("plano").GetString());
+        Assert.False(body.TryGetProperty("planoId", out _));
         Assert.Equal(2048, body.GetProperty("maxUploadMbMes").GetInt32());
         Assert.Equal(500, body.GetProperty("maxVideoMb").GetInt32());
         Assert.Equal(1024, body.GetProperty("maxZipsRetidosMb").GetInt32());
@@ -78,7 +78,7 @@ public sealed class AssinaturaLimitesTests(CustomWebApplicationFactory factory)
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var assinatura = await db.Assinaturas.FindAsync(userId);
             Assert.NotNull(assinatura);
-            assinatura.TrocarPlano(PlanosPadrao.MaximoId);
+            assinatura.TrocarPlano(PlanosPadrao.NomeMaximo);
             await db.SaveChangesAsync();
         }
 
@@ -88,8 +88,8 @@ public sealed class AssinaturaLimitesTests(CustomWebApplicationFactory factory)
         // Assert
         Assert.Equal(HttpStatusCode.OK, limites.StatusCode);
         var body = await limites.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal(PlanosPadrao.MaximoId, body.GetProperty("planoId").GetGuid());
         Assert.Equal(PlanosPadrao.NomeMaximo, body.GetProperty("plano").GetString());
+        Assert.False(body.TryGetProperty("planoId", out _));
         Assert.Equal(0, body.GetProperty("classePrioridade").GetInt32());
         Assert.Equal(1024, body.GetProperty("maxVideoMb").GetInt32());
     }

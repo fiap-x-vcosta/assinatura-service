@@ -19,7 +19,7 @@ public sealed class ObterLimitesPorUserIdQueryHandler(
             return null;
         }
 
-        var plano = await planoGateway.GetByIdAsync(assinatura.PlanoId, cancellationToken)
+        var plano = await planoGateway.GetByNomeAsync(assinatura.Plano, cancellationToken)
             ?? throw new DomainNotFoundException("Plano da assinatura não encontrado.");
 
         return LimitesDoPlano.From(assinatura, plano);

@@ -21,7 +21,6 @@ public sealed class LimitesControllerTests
             .ReturnsAsync(new LimitesResponse
             {
                 UserId = userId,
-                PlanoId = Guid.NewGuid(),
                 Plano = "minimo",
                 MaxUploadMbMes = 2048,
                 MaxVideoMb = 500,

@@ -4,7 +4,7 @@ public sealed class Assinatura
 {
     public Guid UserId { get; private set; }
 
-    public Guid PlanoId { get; private set; }
+    public string Plano { get; private set; } = string.Empty;
 
     public DateTime CriadaEm { get; private set; }
 
@@ -14,36 +14,29 @@ public sealed class Assinatura
     {
     }
 
-    public static Assinatura Criar(Guid userId, Guid planoId)
+    public static Assinatura Criar(Guid userId, string plano)
     {
         if (userId == Guid.Empty)
         {
             throw new ArgumentException("UserId é obrigatório.", nameof(userId));
         }
 
-        if (planoId == Guid.Empty)
-        {
-            throw new ArgumentException("PlanoId é obrigatório.", nameof(planoId));
-        }
-
         var agora = DateTime.UtcNow;
         return new Assinatura
         {
             UserId = userId,
-            PlanoId = planoId,
+            Plano = PlanoNormalizado(plano),
             CriadaEm = agora,
             AtualizadaEm = agora
         };
     }
 
-    public void TrocarPlano(Guid planoId)
+    public void TrocarPlano(string plano)
     {
-        if (planoId == Guid.Empty)
-        {
-            throw new ArgumentException("PlanoId é obrigatório.", nameof(planoId));
-        }
-
-        PlanoId = planoId;
+        Plano = PlanoNormalizado(plano);
         AtualizadaEm = DateTime.UtcNow;
     }
+
+    private static string PlanoNormalizado(string plano) =>
+        Domain.Entities.Plano.NormalizarNome(plano);
 }

@@ -39,7 +39,6 @@ public sealed class CriarAssinaturaCommandHandlerTests
         // Assert
         Assert.True(result.Criada);
         Assert.Equal(userId, result.Limites.UserId);
-        Assert.Equal(plano.Id, result.Limites.PlanoId);
         Assert.Equal(PlanosPadrao.NomeMinimo, result.Limites.Plano);
         Assert.Equal(500, result.Limites.MaxVideoMb);
         Assert.Equal(2, result.Limites.ClassePrioridade);
@@ -51,13 +50,13 @@ public sealed class CriarAssinaturaCommandHandlerTests
         // Arrange
         var userId = Guid.NewGuid();
         var plano = PlanoMinimo();
-        var existente = AssinaturaEntity.Criar(userId, plano.Id);
+        var existente = AssinaturaEntity.Criar(userId, plano.Nome);
         var assinaturas = new Mock<IAssinaturaGateway>();
         var planos = new Mock<IPlanoGateway>();
 
         assinaturas.Setup(g => g.GetByUserIdAsync(userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(existente);
-        planos.Setup(g => g.GetByIdAsync(plano.Id, It.IsAny<CancellationToken>()))
+        planos.Setup(g => g.GetByNomeAsync(plano.Nome, It.IsAny<CancellationToken>()))
             .ReturnsAsync(plano);
 
         var handler = new CriarAssinaturaCommandHandler(assinaturas.Object, planos.Object);
@@ -81,7 +80,7 @@ public sealed class CriarAssinaturaCommandHandlerTests
         // Arrange
         var userId = Guid.NewGuid();
         var plano = PlanoMinimo();
-        var existente = AssinaturaEntity.Criar(userId, plano.Id);
+        var existente = AssinaturaEntity.Criar(userId, plano.Nome);
         var assinaturas = new Mock<IAssinaturaGateway>();
         var planos = new Mock<IPlanoGateway>();
 
@@ -90,7 +89,7 @@ public sealed class CriarAssinaturaCommandHandlerTests
             .ReturnsAsync(existente);
         planos.Setup(g => g.GetByNomeAsync(PlanosPadrao.NomeMinimo, It.IsAny<CancellationToken>()))
             .ReturnsAsync(plano);
-        planos.Setup(g => g.GetByIdAsync(plano.Id, It.IsAny<CancellationToken>()))
+        planos.Setup(g => g.GetByNomeAsync(existente.Plano, It.IsAny<CancellationToken>()))
             .ReturnsAsync(plano);
         assinaturas.Setup(g => g.TryAddAsync(It.IsAny<AssinaturaEntity>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
@@ -144,12 +143,12 @@ public sealed class CriarAssinaturaCommandHandlerTests
     {
         // Arrange
         var userId = Guid.NewGuid();
-        var existente = AssinaturaEntity.Criar(userId, Guid.NewGuid());
+        var existente = AssinaturaEntity.Criar(userId, "inexistente");
         var assinaturas = new Mock<IAssinaturaGateway>();
         var planos = new Mock<IPlanoGateway>();
         assinaturas.Setup(g => g.GetByUserIdAsync(userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(existente);
-        planos.Setup(g => g.GetByIdAsync(existente.PlanoId, It.IsAny<CancellationToken>()))
+        planos.Setup(g => g.GetByNomeAsync(existente.Plano, It.IsAny<CancellationToken>()))
             .ReturnsAsync((PlanoEntity?)null);
 
         var handler = new CriarAssinaturaCommandHandler(assinaturas.Object, planos.Object);

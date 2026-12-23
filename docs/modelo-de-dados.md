@@ -7,8 +7,7 @@ Persistência: PostgreSQL (Cloud SQL na GCP; Postgres local nos testes). Planos 
 ```mermaid
 erDiagram
     PLANO {
-        uuid Id PK
-        varchar Nome UK
+        varchar Nome PK
         int MaxUploadMbMes
         int MaxVideoMb
         int MaxZipsRetidosMb
@@ -17,7 +16,7 @@ erDiagram
     }
     ASSINATURA {
         uuid UserId PK
-        uuid PlanoId FK
+        varchar Plano FK
         timestamptz CriadaEm
         timestamptz AtualizadaEm
     }
@@ -28,8 +27,7 @@ erDiagram
 
 | Coluna | Tipo | Regras |
 |--------|------|--------|
-| `Id` | `uuid` | PK |
-| `Nome` | `varchar(64)` | único; minúsculas (`minimo`, `padrao`, `maximo`, …) |
+| `Nome` | `varchar(64)` | PK; minúsculas (`minimo`, `padrao`, `maximo`, …) |
 | `MaxUploadMbMes` | `int` | > 0 |
 | `MaxVideoMb` | `int` | > 0 e ≤ 1024 (teto técnico RF21) |
 | `MaxZipsRetidosMb` | `int` | > 0 |
@@ -41,7 +39,7 @@ erDiagram
 | Coluna | Tipo | Regras |
 |--------|------|--------|
 | `UserId` | `uuid` | PK; uma assinatura por usuário |
-| `PlanoId` | `uuid` | FK `planos`; restrict |
+| `Plano` | `varchar(64)` | FK `planos.Nome`; restrict |
 | `CriadaEm` | `timestamptz` | UTC na criação |
 | `AtualizadaEm` | `timestamptz` | UTC na troca de plano |
 
@@ -53,4 +51,4 @@ erDiagram
 | `padrao` | 20480 | 1024 | 10240 | 30 | 1 |
 | `maximo` | 1048576 | 1024 | 524288 | 365 | 0 |
 
-GUIDs fixos na migration inicial.
+Nomes fixos no seed.
