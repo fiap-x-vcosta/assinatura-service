@@ -21,6 +21,9 @@ Bounded context de planos, assinaturas e limites do sistema FIAP X. Org [`fiap-x
 | `tests/UnitTests` | Unitários (gate Coverlet 80% line/branch por assembly) |
 | `tests/IntegrationTests` | HTTP + Testcontainers Postgres |
 | `docs/modelo-de-dados.md` | ER + seed |
+| `Dockerfile` | BuildKit + secret `nuget_token` |
+| `docker-compose.yml` | Postgres 16 (5436) + API (profile `app`, 8088) |
+| `docs/requestly/` | Collection Requestly (só `records`) |
 | `.github/workflows/` | `ci-dotnet` |
 | `nuget.config` | `building-blocks` → GitHub Packages (`%NUGET_AUTH_TOKEN%`) |
 
