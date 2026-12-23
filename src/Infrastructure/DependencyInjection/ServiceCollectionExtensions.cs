@@ -1,4 +1,6 @@
+using Application.Abstractions.Gateways;
 using Infrastructure.Database;
+using Infrastructure.Database.Gateways;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,6 +15,9 @@ public static class ServiceCollectionExtensions
     {
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
+
+        services.AddScoped<IPlanoGateway, PlanoGateway>();
+        services.AddScoped<IAssinaturaGateway, AssinaturaGateway>();
 
         return services;
     }

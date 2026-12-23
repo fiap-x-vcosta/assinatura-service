@@ -6,6 +6,8 @@ namespace IntegrationTests.Infrastructure;
 
 public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public const string ServiceAuthKey = "integration-service-auth-key";
+
     private readonly PostgreSqlContainer _postgres;
 
     public CustomWebApplicationFactory()
@@ -24,7 +26,7 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
         var connectionString = _postgres.GetConnectionString() + ";Maximum Pool Size=15";
         Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Testing");
         Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", connectionString);
-        Environment.SetEnvironmentVariable("ServiceAuth__Key", "integration-service-auth-key");
+        Environment.SetEnvironmentVariable("ServiceAuth__Key", ServiceAuthKey);
     }
 
     public new async Task DisposeAsync()

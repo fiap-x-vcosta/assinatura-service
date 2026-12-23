@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Api.Presenters;
 using BuildingBlocks.Http.ProblemDetails;
 using Domain.Exceptions;
 using Infrastructure.DependencyInjection;
@@ -10,6 +11,8 @@ public static class ServiceCollectionExtensions
     public static void AddApiServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddInfrastructure(configuration);
+
+        services.AddScoped<LimitesPresenter>();
 
         services.AddMediatR(cfg =>
             cfg.RegisterServicesFromAssembly(typeof(Application.AssemblyMarker).Assembly));
