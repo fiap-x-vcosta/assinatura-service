@@ -22,6 +22,7 @@ Bounded context de planos, assinaturas e limites do sistema FIAP X. Org [`fiap-x
 | `tests/IntegrationTests` | HTTP + Testcontainers Postgres |
 | `docs/modelo-de-dados.md` | ER + seed |
 | `terraform/` | Cloud SQL + SM `assinatura-service-app-config` |
+| `k8s/` | ClusterIP + WI + SQL proxy; sem HTTPRoute público |
 | `Dockerfile` | BuildKit + secret `nuget_token` |
 | `docker-compose.yml` | Postgres 16 (5436) + API (profile `app`, 8088) |
 | `docs/requestly/` | Collection Requestly (só `records`) |

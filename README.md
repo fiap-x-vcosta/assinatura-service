@@ -39,6 +39,7 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) — [ADR 008](
 | `tests/UnitTests` | Gate Coverlet ≥ 80% line/branch |
 | `tests/IntegrationTests` | HTTP + Testcontainers Postgres |
 | `terraform/` | Cloud SQL (`db-f1-micro`) + Secret Manager `assinatura-service-app-config` |
+| `k8s/` | Deployment (SQL proxy + Datadog), Service ClusterIP, HPA, KSA — **sem** HTTPRoute público |
 | `Dockerfile` | Multi-stage .NET 8 + secret NuGet BuildKit |
 | `docker-compose.yml` | Postgres 16 + API (profile `app`) |
 | `docs/requestly/` | Collection Requestly (health, assinaturas, limites, planos) |
@@ -66,6 +67,14 @@ A connection string não fica em `appsettings.json` de produção. Em Developmen
 
 Requestly: collection em [`docs/requestly/`](docs/requestly/) (`assinaturaBaseUrl`, `serviceAuthKey`). Defina `assinaturaBaseUrl=http://localhost:8088` no environment. `serviceAuthKey` deve coincidir com `SERVICE_AUTH_KEY` do `.env`. Sem rota pública na GCP — smoke canônico via e2e. Para o critério de edição: POST ou PUT de assinatura, PUT do plano, GET limites.
 
+## Kubernetes
+
+- Namespace `fiap-x`; Service ClusterIP `assinatura-service`; Workload Identity KSA→GSA `assinatura-service@fiap-x-vcosta.iam.gserviceaccount.com`
+- Sidecars: Cloud SQL Auth Proxy (privado) + Datadog agent
+- **Sem** `HTTPRoute` / `HealthCheckPolicy` — API só interna ao cluster (RNF04; entrada pública pelos BFFs)
+- Secret Kubernetes `assinatura-service` (org secrets + SM `assinatura-service-app-config`) no deploy
+- `build-push` / `deploy` entram depois, com a imagem no Artifact Registry. Binding KSA→GSA no `infra-k8s` entra com o cluster vivo
+
 ## Infra GCP (Terraform)
 
 - Instância Cloud SQL Postgres 16 privada (`db-f1-micro`, ZONAL, backups off)
@@ -73,7 +82,6 @@ Requestly: collection em [`docs/requestly/`](docs/requestly/) (`assinaturaBaseUr
 - Secret Manager `assinatura-service-app-config` (JSON):
   - `ConnectionStrings__DefaultConnection` (`Host=127.0.0.1` via Cloud SQL Auth Proxy)
 - Apply/destroy: workflows manuais `tf-apply` / `tf-destroy` (custo; apply da janela na orquestração e2e)
-- `build-push` / `deploy` entram depois, com a imagem no Artifact Registry
 
 ```bash
 cd terraform
