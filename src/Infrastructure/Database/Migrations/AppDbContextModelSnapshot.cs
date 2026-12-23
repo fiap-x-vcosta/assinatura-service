@@ -34,21 +34,23 @@ namespace Infrastructure.Database.Migrations
                     b.Property<DateTime>("CriadaEm")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("PlanoId")
-                        .HasColumnType("uuid");
+                    b.Property<string>("Plano")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.HasKey("UserId");
 
-                    b.HasIndex("PlanoId");
+                    b.HasIndex("Plano");
 
                     b.ToTable("assinaturas", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.Plano", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.Property<string>("Nome")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<int>("ClassePrioridade")
                         .HasColumnType("integer");
@@ -65,48 +67,37 @@ namespace Infrastructure.Database.Migrations
                     b.Property<int>("MaxZipsRetidosMb")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Nome")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Nome")
-                        .IsUnique();
+                    b.HasKey("Nome");
 
                     b.ToTable("planos", (string)null);
 
                     b.HasData(
                         new
                         {
-                            Id = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Nome = "minimo",
                             ClassePrioridade = 2,
                             MaxRetencaoDias = 7,
                             MaxUploadMbMes = 2048,
                             MaxVideoMb = 500,
-                            MaxZipsRetidosMb = 1024,
-                            Nome = "minimo"
+                            MaxZipsRetidosMb = 1024
                         },
                         new
                         {
-                            Id = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Nome = "padrao",
                             ClassePrioridade = 1,
                             MaxRetencaoDias = 30,
                             MaxUploadMbMes = 20480,
                             MaxVideoMb = 1024,
-                            MaxZipsRetidosMb = 10240,
-                            Nome = "padrao"
+                            MaxZipsRetidosMb = 10240
                         },
                         new
                         {
-                            Id = new Guid("33333333-3333-3333-3333-333333333333"),
+                            Nome = "maximo",
                             ClassePrioridade = 0,
                             MaxRetencaoDias = 365,
                             MaxUploadMbMes = 1048576,
                             MaxVideoMb = 1024,
-                            MaxZipsRetidosMb = 524288,
-                            Nome = "maximo"
+                            MaxZipsRetidosMb = 524288
                         });
                 });
 
@@ -114,7 +105,7 @@ namespace Infrastructure.Database.Migrations
                 {
                     b.HasOne("Domain.Entities.Plano", null)
                         .WithMany()
-                        .HasForeignKey("PlanoId")
+                        .HasForeignKey("Plano")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

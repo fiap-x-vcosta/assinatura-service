@@ -5,18 +5,17 @@ namespace UnitTests.Domain.Entities;
 public sealed class AssinaturaTests
 {
     [Fact]
-    public void Criar_ComIdsValidos_DefinePlanoEDatas()
+    public void Criar_ComDadosValidos_DefinePlanoEDatas()
     {
         // Arrange
         var userId = Guid.NewGuid();
-        var planoId = Guid.NewGuid();
 
         // Act
-        var assinatura = Assinatura.Criar(userId, planoId);
+        var assinatura = Assinatura.Criar(userId, "  MINIMO  ");
 
         // Assert
         Assert.Equal(userId, assinatura.UserId);
-        Assert.Equal(planoId, assinatura.PlanoId);
+        Assert.Equal("minimo", assinatura.Plano);
         Assert.Equal(assinatura.CriadaEm, assinatura.AtualizadaEm);
         Assert.True(assinatura.CriadaEm <= DateTime.UtcNow);
     }
@@ -25,40 +24,43 @@ public sealed class AssinaturaTests
     public void Criar_ComUserIdVazio_Lanca()
     {
         // Arrange / Act / Assert
-        Assert.Throws<ArgumentException>(() => Assinatura.Criar(Guid.Empty, Guid.NewGuid()));
+        Assert.Throws<ArgumentException>(() => Assinatura.Criar(Guid.Empty, "minimo"));
     }
 
-    [Fact]
-    public void Criar_ComPlanoIdVazio_Lanca()
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Criar_ComPlanoVazio_Lanca(string plano)
     {
         // Arrange / Act / Assert
-        Assert.Throws<ArgumentException>(() => Assinatura.Criar(Guid.NewGuid(), Guid.Empty));
+        Assert.ThrowsAny<ArgumentException>(() => Assinatura.Criar(Guid.NewGuid(), plano));
     }
 
     [Fact]
     public void TrocarPlano_AtualizaPlanoEData()
     {
         // Arrange
-        var assinatura = Assinatura.Criar(Guid.NewGuid(), Guid.NewGuid());
-        var novoPlano = Guid.NewGuid();
+        var assinatura = Assinatura.Criar(Guid.NewGuid(), "minimo");
         var criadaEm = assinatura.CriadaEm;
 
         // Act
-        assinatura.TrocarPlano(novoPlano);
+        assinatura.TrocarPlano("  MAXIMO  ");
 
         // Assert
-        Assert.Equal(novoPlano, assinatura.PlanoId);
+        Assert.Equal("maximo", assinatura.Plano);
         Assert.Equal(criadaEm, assinatura.CriadaEm);
         Assert.True(assinatura.AtualizadaEm >= criadaEm);
     }
 
-    [Fact]
-    public void TrocarPlano_ComPlanoIdVazio_Lanca()
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void TrocarPlano_ComPlanoVazio_Lanca(string plano)
     {
         // Arrange
-        var assinatura = Assinatura.Criar(Guid.NewGuid(), Guid.NewGuid());
+        var assinatura = Assinatura.Criar(Guid.NewGuid(), "minimo");
 
         // Act / Assert
-        Assert.Throws<ArgumentException>(() => assinatura.TrocarPlano(Guid.Empty));
+        Assert.ThrowsAny<ArgumentException>(() => assinatura.TrocarPlano(plano));
     }
 }

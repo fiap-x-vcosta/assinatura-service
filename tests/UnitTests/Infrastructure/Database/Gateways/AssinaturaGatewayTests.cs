@@ -25,20 +25,20 @@ public sealed class AssinaturaGatewayTests
         await using var db = CreateDb();
         var gateway = new AssinaturaGateway(db);
         var userId = Guid.NewGuid();
-        var assinatura = Assinatura.Criar(userId, PlanosPadrao.MinimoId);
+        var assinatura = Assinatura.Criar(userId, PlanosPadrao.NomeMinimo);
 
         // Act
         var criada = await gateway.TryAddAsync(assinatura, CancellationToken.None);
         var loaded = await gateway.GetByUserIdAsync(userId, CancellationToken.None);
         var missing = await gateway.GetByUserIdAsync(Guid.NewGuid(), CancellationToken.None);
         var duplicada = await gateway.TryAddAsync(
-            Assinatura.Criar(userId, PlanosPadrao.MinimoId),
+            Assinatura.Criar(userId, PlanosPadrao.NomeMinimo),
             CancellationToken.None);
 
         // Assert
         Assert.True(criada);
         Assert.NotNull(loaded);
-        Assert.Equal(PlanosPadrao.MinimoId, loaded.PlanoId);
+        Assert.Equal(PlanosPadrao.NomeMinimo, loaded.Plano);
         Assert.Null(missing);
         Assert.False(duplicada);
     }

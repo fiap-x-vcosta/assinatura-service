@@ -16,13 +16,13 @@ public sealed class ObterLimitesPorUserIdQueryHandlerTests
         // Arrange
         var userId = Guid.NewGuid();
         var plano = PlanoEntity.Criar(PlanosPadrao.NomeMaximo, 1048576, 1024, 524288, 365, 0);
-        var assinatura = AssinaturaEntity.Criar(userId, plano.Id);
+        var assinatura = AssinaturaEntity.Criar(userId, plano.Nome);
         var assinaturas = new Mock<IAssinaturaGateway>();
         var planos = new Mock<IPlanoGateway>();
 
         assinaturas.Setup(g => g.GetByUserIdAsync(userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(assinatura);
-        planos.Setup(g => g.GetByIdAsync(plano.Id, It.IsAny<CancellationToken>()))
+        planos.Setup(g => g.GetByNomeAsync(plano.Nome, It.IsAny<CancellationToken>()))
             .ReturnsAsync(plano);
 
         var handler = new ObterLimitesPorUserIdQueryHandler(assinaturas.Object, planos.Object);
@@ -66,12 +66,12 @@ public sealed class ObterLimitesPorUserIdQueryHandlerTests
     {
         // Arrange
         var userId = Guid.NewGuid();
-        var assinatura = AssinaturaEntity.Criar(userId, Guid.NewGuid());
+        var assinatura = AssinaturaEntity.Criar(userId, "inexistente");
         var assinaturas = new Mock<IAssinaturaGateway>();
         var planos = new Mock<IPlanoGateway>();
         assinaturas.Setup(g => g.GetByUserIdAsync(userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(assinatura);
-        planos.Setup(g => g.GetByIdAsync(assinatura.PlanoId, It.IsAny<CancellationToken>()))
+        planos.Setup(g => g.GetByNomeAsync(assinatura.Plano, It.IsAny<CancellationToken>()))
             .ReturnsAsync((PlanoEntity?)null);
 
         var handler = new ObterLimitesPorUserIdQueryHandler(assinaturas.Object, planos.Object);

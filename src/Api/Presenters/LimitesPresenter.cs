@@ -9,7 +9,6 @@ public sealed class LimitesPresenter
         new()
         {
             UserId = limites.UserId,
-            PlanoId = limites.PlanoId,
             Plano = limites.Plano,
             MaxUploadMbMes = limites.MaxUploadMbMes,
             MaxVideoMb = limites.MaxVideoMb,

@@ -6,8 +6,6 @@ public sealed class Plano
 
     public const int MaxVideoMbTetoTecnico = 1024;
 
-    public Guid Id { get; private set; }
-
     public string Nome { get; private set; } = string.Empty;
 
     public int MaxUploadMbMes { get; private set; }
@@ -36,7 +34,6 @@ public sealed class Plano
 
         return new Plano
         {
-            Id = Guid.NewGuid(),
             Nome = NormalizarNome(nome),
             MaxUploadMbMes = maxUploadMbMes,
             MaxVideoMb = maxVideoMb,

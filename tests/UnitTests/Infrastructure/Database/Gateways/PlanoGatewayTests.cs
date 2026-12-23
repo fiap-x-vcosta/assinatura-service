@@ -18,22 +18,20 @@ public sealed class PlanoGatewayTests
     }
 
     [Fact]
-    public async Task GetById_E_GetByNome_RetornamSeed()
+    public async Task GetByNome_RetornaSeed()
     {
         // Arrange
         await using var db = CreateDb();
         var gateway = new PlanoGateway(db);
 
         // Act
-        var byId = await gateway.GetByIdAsync(PlanosPadrao.MinimoId, CancellationToken.None);
         var byNome = await gateway.GetByNomeAsync("  MINIMO  ", CancellationToken.None);
         var missing = await gateway.GetByNomeAsync("inexistente", CancellationToken.None);
 
         // Assert
-        Assert.NotNull(byId);
-        Assert.Equal(PlanosPadrao.NomeMinimo, byId.Nome);
         Assert.NotNull(byNome);
-        Assert.Equal(PlanosPadrao.MinimoId, byNome.Id);
+        Assert.Equal(PlanosPadrao.NomeMinimo, byNome.Nome);
+        Assert.Equal(500, byNome.MaxVideoMb);
         Assert.Null(missing);
     }
 }

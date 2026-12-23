@@ -14,7 +14,6 @@ public sealed class AssinaturasControllerTests
         new()
         {
             UserId = userId,
-            PlanoId = Guid.NewGuid(),
             Plano = "minimo",
             MaxUploadMbMes = 2048,
             MaxVideoMb = 500,

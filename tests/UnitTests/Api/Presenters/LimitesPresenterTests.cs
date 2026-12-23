@@ -12,7 +12,6 @@ public sealed class LimitesPresenterTests
         var limites = new LimitesResponse
         {
             UserId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
-            PlanoId = Guid.Parse("11111111-1111-1111-1111-111111111111"),
             Plano = "minimo",
             MaxUploadMbMes = 2048,
             MaxVideoMb = 500,
@@ -26,7 +25,6 @@ public sealed class LimitesPresenterTests
 
         // Assert
         Assert.Equal(limites.UserId, vm.UserId);
-        Assert.Equal(limites.PlanoId, vm.PlanoId);
         Assert.Equal("minimo", vm.Plano);
         Assert.Equal(2048, vm.MaxUploadMbMes);
         Assert.Equal(500, vm.MaxVideoMb);

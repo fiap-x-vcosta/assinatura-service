@@ -12,7 +12,6 @@ public sealed class PlanoTests
 
         // Assert
         Assert.Equal("minimo", plano.Nome);
-        Assert.NotEqual(Guid.Empty, plano.Id);
         Assert.Equal(2048, plano.MaxUploadMbMes);
         Assert.Equal(500, plano.MaxVideoMb);
         Assert.Equal(1024, plano.MaxZipsRetidosMb);

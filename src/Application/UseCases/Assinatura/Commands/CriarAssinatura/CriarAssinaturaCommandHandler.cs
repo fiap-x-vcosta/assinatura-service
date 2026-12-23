@@ -32,7 +32,7 @@ public sealed class CriarAssinaturaCommandHandler(
         var planoMinimo = await planoGateway.GetByNomeAsync(PlanosPadrao.NomeMinimo, cancellationToken)
             ?? throw new DomainNotFoundException("Plano default minimo não encontrado.");
 
-        var assinatura = Domain.Entities.Assinatura.Criar(request.UserId, planoMinimo.Id);
+        var assinatura = Domain.Entities.Assinatura.Criar(request.UserId, planoMinimo.Nome);
         var criada = await assinaturaGateway.TryAddAsync(assinatura, cancellationToken);
         if (!criada)
         {
@@ -57,7 +57,7 @@ public sealed class CriarAssinaturaCommandHandler(
         Domain.Entities.Assinatura assinatura,
         CancellationToken cancellationToken)
     {
-        var plano = await planoGateway.GetByIdAsync(assinatura.PlanoId, cancellationToken)
+        var plano = await planoGateway.GetByNomeAsync(assinatura.Plano, cancellationToken)
             ?? throw new DomainNotFoundException("Plano da assinatura não encontrado.");
 
         return LimitesDoPlano.From(assinatura, plano);

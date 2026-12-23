@@ -9,7 +9,6 @@ internal static class LimitesDoPlano
         new()
         {
             UserId = assinatura.UserId,
-            PlanoId = plano.Id,
             Plano = plano.Nome,
             MaxUploadMbMes = plano.MaxUploadMbMes,
             MaxVideoMb = plano.MaxVideoMb,

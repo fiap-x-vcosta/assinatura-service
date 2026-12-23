@@ -4,8 +4,6 @@ public sealed record LimitesViewModel
 {
     public required Guid UserId { get; init; }
 
-    public required Guid PlanoId { get; init; }
-
     public required string Plano { get; init; }
 
     public required int MaxUploadMbMes { get; init; }
