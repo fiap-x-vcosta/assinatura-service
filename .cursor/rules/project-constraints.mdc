@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Restrições do projeto (`assinatura-service`)
 
-- Escopo: planos (`minimo`, `padrao`, `maximo`) com limites na própria oferta, uma assinatura por usuário, consulta de limites do plano ([ADR 008](https://github.com/fiap-x-vcosta/docs/blob/main/adrs/008-assinatura-limites-plano.md)); Cloud SQL.
+- Escopo: planos (`minimo`, `padrao`, `maximo`, …) com limites na própria oferta, uma assinatura por usuário, consulta de limites do plano, CRUD de planos e atribuição via SystemApi ([ADR 008](https://github.com/fiap-x-vcosta/docs/blob/main/adrs/008-assinatura-limites-plano.md)); Cloud SQL.
 - Sem object storage, FFmpeg, e-mail ou Pub/Sub.
 - Sem smoke próprio — smoke via e2e.
 - Sem HTTPRoute público — ClusterIP; entrada externa só pelos BFFs.

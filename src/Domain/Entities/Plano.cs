@@ -43,6 +43,22 @@ public sealed class Plano
         };
     }
 
+    public void AtualizarLimites(
+        int maxUploadMbMes,
+        int maxVideoMb,
+        int maxZipsRetidosMb,
+        int maxRetencaoDias,
+        int classePrioridade)
+    {
+        EnsureLimites(maxUploadMbMes, maxVideoMb, maxZipsRetidosMb, maxRetencaoDias, classePrioridade);
+
+        MaxUploadMbMes = maxUploadMbMes;
+        MaxVideoMb = maxVideoMb;
+        MaxZipsRetidosMb = maxZipsRetidosMb;
+        MaxRetencaoDias = maxRetencaoDias;
+        ClassePrioridade = classePrioridade;
+    }
+
     public static string NormalizarNome(string nome)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(nome);

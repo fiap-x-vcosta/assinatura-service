@@ -17,7 +17,7 @@
         }
       },
       "rank": "a0",
-      "description": "Health, criação de assinatura e consulta de limites. Variáveis: assinaturaBaseUrl e serviceAuthKey. Sem rota pública GCP — smoke canônico via e2e."
+      "description": "Health, assinaturas, limites e CRUD de planos. Variáveis: assinaturaBaseUrl e serviceAuthKey. Sem rota pública GCP — smoke canônico via e2e."
     },
     {
       "id": "a1800001-0000-4000-8000-000000000010",
@@ -160,6 +160,248 @@
         }
       },
       "rank": "a0"
+    },
+    {
+      "id": "a1800001-0000-4000-8000-000000000022",
+      "name": "PUT atribuir plano",
+      "type": "api",
+      "parentId": "a1800001-0000-4000-8000-000000000020",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{assinaturaBaseUrl}}/system/assinatura/assinaturas/11111111-1111-1111-1111-111111111111",
+          "method": "PUT",
+          "headers": [
+            {
+              "id": 1,
+              "key": "Content-Type",
+              "value": "application/json",
+              "isEnabled": true,
+              "description": ""
+            },
+            {
+              "id": 2,
+              "key": "X-Service-Key",
+              "value": "{{serviceAuthKey}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "raw",
+            "raw": "{\n  \"plano\": \"padrao\"\n}",
+            "rawContentType": "application/json"
+          },
+          "contentType": "raw"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a1",
+      "description": "Atribui o plano. 201 se ainda não havia assinatura; 200 se só trocou o plano."
+    },
+    {
+      "id": "a1800001-0000-4000-8000-000000000040",
+      "name": "04-planos",
+      "type": "collection",
+      "parentId": "a1800001-0000-4000-8000-000000000001",
+      "deleted": false,
+      "data": {
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a3",
+      "description": "CRUD de planos (X-Service-Key). Lista sem paginação. DELETE só sem assinantes."
+    },
+    {
+      "id": "a1800001-0000-4000-8000-000000000041",
+      "name": "GET planos",
+      "type": "api",
+      "parentId": "a1800001-0000-4000-8000-000000000040",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{assinaturaBaseUrl}}/system/assinatura/planos",
+          "method": "GET",
+          "headers": [
+            {
+              "id": 1,
+              "key": "X-Service-Key",
+              "value": "{{serviceAuthKey}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "none"
+          },
+          "contentType": "none"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a0"
+    },
+    {
+      "id": "a1800001-0000-4000-8000-000000000042",
+      "name": "GET plano",
+      "type": "api",
+      "parentId": "a1800001-0000-4000-8000-000000000040",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{assinaturaBaseUrl}}/system/assinatura/planos/minimo",
+          "method": "GET",
+          "headers": [
+            {
+              "id": 1,
+              "key": "X-Service-Key",
+              "value": "{{serviceAuthKey}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "none"
+          },
+          "contentType": "none"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a1"
+    },
+    {
+      "id": "a1800001-0000-4000-8000-000000000043",
+      "name": "POST plano",
+      "type": "api",
+      "parentId": "a1800001-0000-4000-8000-000000000040",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{assinaturaBaseUrl}}/system/assinatura/planos",
+          "method": "POST",
+          "headers": [
+            {
+              "id": 1,
+              "key": "Content-Type",
+              "value": "application/json",
+              "isEnabled": true,
+              "description": ""
+            },
+            {
+              "id": 2,
+              "key": "X-Service-Key",
+              "value": "{{serviceAuthKey}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "raw",
+            "raw": "{\n  \"nome\": \"enterprise\",\n  \"maxUploadMbMes\": 100,\n  \"maxVideoMb\": 50,\n  \"maxZipsRetidosMb\": 80,\n  \"maxRetencaoDias\": 10,\n  \"classePrioridade\": 3\n}",
+            "rawContentType": "application/json"
+          },
+          "contentType": "raw"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a2"
+    },
+    {
+      "id": "a1800001-0000-4000-8000-000000000044",
+      "name": "PUT plano",
+      "type": "api",
+      "parentId": "a1800001-0000-4000-8000-000000000040",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{assinaturaBaseUrl}}/system/assinatura/planos/enterprise",
+          "method": "PUT",
+          "headers": [
+            {
+              "id": 1,
+              "key": "Content-Type",
+              "value": "application/json",
+              "isEnabled": true,
+              "description": ""
+            },
+            {
+              "id": 2,
+              "key": "X-Service-Key",
+              "value": "{{serviceAuthKey}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "raw",
+            "raw": "{\n  \"maxUploadMbMes\": 200,\n  \"maxVideoMb\": 60,\n  \"maxZipsRetidosMb\": 90,\n  \"maxRetencaoDias\": 11,\n  \"classePrioridade\": 1\n}",
+            "rawContentType": "application/json"
+          },
+          "contentType": "raw"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a3",
+      "description": "Substitui os 5 limites. Depois rode GET limites do assinante para ver o valor novo."
+    },
+    {
+      "id": "a1800001-0000-4000-8000-000000000045",
+      "name": "DELETE plano",
+      "type": "api",
+      "parentId": "a1800001-0000-4000-8000-000000000040",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{assinaturaBaseUrl}}/system/assinatura/planos/enterprise",
+          "method": "DELETE",
+          "headers": [
+            {
+              "id": 1,
+              "key": "X-Service-Key",
+              "value": "{{serviceAuthKey}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "none"
+          },
+          "contentType": "none"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a4",
+      "description": "204 se não houver assinante; 409 se houver."
     }
   ],
   "environments": [],

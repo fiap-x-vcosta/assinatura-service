@@ -1,5 +1,6 @@
 using Domain;
 using Domain.Entities;
+using Domain.Exceptions;
 using Infrastructure.Database;
 using Infrastructure.Database.Gateways;
 using Microsoft.EntityFrameworkCore;
@@ -41,5 +42,44 @@ public sealed class AssinaturaGatewayTests
         Assert.Equal(PlanosPadrao.NomeMinimo, loaded.Plano);
         Assert.Null(missing);
         Assert.False(duplicada);
+    }
+
+    [Fact]
+    public async Task Update_EExistePorPlano()
+    {
+        // Arrange
+        await using var db = CreateDb();
+        var gateway = new AssinaturaGateway(db);
+        var userId = Guid.NewGuid();
+        var assinatura = Assinatura.Criar(userId, PlanosPadrao.NomeMinimo);
+        await gateway.TryAddAsync(assinatura, CancellationToken.None);
+
+        // Act
+        var loaded = await gateway.GetByUserIdAsync(userId, CancellationToken.None);
+        Assert.NotNull(loaded);
+        loaded.TrocarPlano(PlanosPadrao.NomePadrao);
+        await gateway.UpdateAsync(loaded, CancellationToken.None);
+        var atualizada = await gateway.GetByUserIdAsync(userId, CancellationToken.None);
+        var temMinimo = await gateway.ExistePorPlanoAsync(PlanosPadrao.NomeMinimo, CancellationToken.None);
+        var temPadrao = await gateway.ExistePorPlanoAsync("  PADRAO  ", CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(atualizada);
+        Assert.Equal(PlanosPadrao.NomePadrao, atualizada.Plano);
+        Assert.False(temMinimo);
+        Assert.True(temPadrao);
+    }
+
+    [Fact]
+    public async Task Update_QuandoNaoExiste_Lanca()
+    {
+        // Arrange
+        await using var db = CreateDb();
+        var gateway = new AssinaturaGateway(db);
+        var assinatura = Assinatura.Criar(Guid.NewGuid(), PlanosPadrao.NomeMinimo);
+
+        // Act / Assert
+        await Assert.ThrowsAsync<DomainNotFoundException>(() =>
+            gateway.UpdateAsync(assinatura, CancellationToken.None));
     }
 }
