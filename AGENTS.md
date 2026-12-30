@@ -26,7 +26,7 @@ Bounded context de planos, assinaturas e limites do sistema FIAP X. Org [`fiap-x
 | `Dockerfile` | BuildKit + secret `nuget_token` |
 | `docker-compose.yml` | Postgres 16 (5436) + API (profile `app`, 8088) |
 | `docs/requestly/` | Collection Requestly (só `records`) |
-| `.github/workflows/` | `ci-dotnet` + `ci-terraform`; `tf-apply` / `tf-destroy` manuais |
+| `.github/workflows/` | `ci-dotnet` + `ci-terraform`; `build-push`; `deploy` / `tf-*` manuais |
 | `nuget.config` | `building-blocks` → GitHub Packages (`%NUGET_AUTH_TOKEN%`) |
 
 Dependências apontam para dentro. Sem comentários narrativos em C#. Sem HTTPRoute público neste serviço. Apply/destroy GCP só com confirmação humana. Smoke canônico via e2e.

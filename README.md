@@ -43,7 +43,7 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) — [ADR 008](
 | `Dockerfile` | Multi-stage .NET 8 + secret NuGet BuildKit |
 | `docker-compose.yml` | Postgres 16 + API (profile `app`) |
 | `docs/requestly/` | Collection Requestly (health, assinaturas, limites, planos) |
-| `.github/workflows/` | CI `ci-dotnet` + `ci-terraform` no PR; SonarCloud também no `push` da `main`; `tf-apply` / `tf-destroy` manuais |
+| `.github/workflows/` | CI `ci-dotnet` + `ci-terraform` no PR; SonarCloud também no `push` da `main`; `build-push`; `deploy` / `tf-apply` / `tf-destroy` manuais |
 
 ## Local
 
@@ -73,7 +73,9 @@ Requestly: collection em [`docs/requestly/`](docs/requestly/) (`assinaturaBaseUr
 - Sidecars: Cloud SQL Auth Proxy (privado) + Datadog agent
 - **Sem** `HTTPRoute` / `HealthCheckPolicy` — API só interna ao cluster (RNF04; entrada pública pelos BFFs)
 - Secret Kubernetes `assinatura-service` (org secrets + SM `assinatura-service-app-config`) no deploy
-- `build-push` / `deploy` entram depois, com a imagem no Artifact Registry. Binding KSA→GSA no `infra-k8s` entra com o cluster vivo
+- `build-push` em push `main`: imagem `assinatura-service` no Artifact Registry
+- `deploy` manual, com health check in-cluster em `/assinatura/health`; exige cluster e Cloud SQL ativos
+- Binding KSA→GSA criado pelo `tf-apply` do [`infra-k8s`](https://github.com/fiap-x-vcosta/infra-k8s)
 
 ## Infra GCP (Terraform)
 
