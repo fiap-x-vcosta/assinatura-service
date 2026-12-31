@@ -46,6 +46,32 @@ namespace Infrastructure.Database.Migrations
                     b.ToTable("assinaturas", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.AssinaturaVigencia", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("Desde")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Plano")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Desde");
+
+                    b.ToTable("assinatura_historico", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.Plano", b =>
                 {
                     b.Property<string>("Nome")
@@ -99,6 +125,44 @@ namespace Infrastructure.Database.Migrations
                             MaxVideoMb = 1024,
                             MaxZipsRetidosMb = 524288
                         });
+                });
+
+            modelBuilder.Entity("Domain.Entities.PlanoVigencia", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("ClassePrioridade")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Desde")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MaxRetencaoDias")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MaxUploadMbMes")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MaxVideoMb")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MaxZipsRetidosMb")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Plano")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Plano", "Desde");
+
+                    b.ToTable("plano_historico", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.Assinatura", b =>

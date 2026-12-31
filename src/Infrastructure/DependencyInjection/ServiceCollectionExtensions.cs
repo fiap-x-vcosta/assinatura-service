@@ -18,6 +18,8 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IPlanoGateway, PlanoGateway>();
         services.AddScoped<IAssinaturaGateway, AssinaturaGateway>();
+        services.AddScoped<IHistoricoGateway, HistoricoGateway>();
+        services.AddSingleton(TimeProvider.System);
 
         return services;
     }

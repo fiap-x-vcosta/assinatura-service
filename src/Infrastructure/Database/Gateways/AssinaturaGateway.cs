@@ -21,6 +21,7 @@ public sealed class AssinaturaGateway(AppDbContext dbContext) : IAssinaturaGatew
         }
 
         dbContext.Assinaturas.Add(assinatura);
+        dbContext.AssinaturaVigencias.Add(AssinaturaVigencia.De(assinatura));
         try
         {
             await dbContext.SaveChangesAsync(cancellationToken);
@@ -39,7 +40,13 @@ public sealed class AssinaturaGateway(AppDbContext dbContext) : IAssinaturaGatew
             .FirstOrDefaultAsync(a => a.UserId == assinatura.UserId, cancellationToken)
             ?? throw new DomainNotFoundException("Assinatura não encontrada.");
 
+        var planoAnterior = atual.Plano;
         atual.TrocarPlano(assinatura.Plano);
+        if (atual.Plano != planoAnterior)
+        {
+            dbContext.AssinaturaVigencias.Add(AssinaturaVigencia.De(atual));
+        }
+
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
