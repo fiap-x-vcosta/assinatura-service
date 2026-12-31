@@ -29,6 +29,7 @@ public sealed class PlanoGateway(AppDbContext dbContext) : IPlanoGateway
         }
 
         dbContext.Planos.Add(plano);
+        dbContext.PlanoVigencias.Add(PlanoVigencia.De(plano, DateTime.UtcNow));
         try
         {
             await dbContext.SaveChangesAsync(cancellationToken);
@@ -53,6 +54,11 @@ public sealed class PlanoGateway(AppDbContext dbContext) : IPlanoGateway
             plano.MaxZipsRetidosMb,
             plano.MaxRetencaoDias,
             plano.ClassePrioridade);
+
+        if (dbContext.Entry(atual).State == EntityState.Modified)
+        {
+            dbContext.PlanoVigencias.Add(PlanoVigencia.De(atual, DateTime.UtcNow));
+        }
 
         await dbContext.SaveChangesAsync(cancellationToken);
     }

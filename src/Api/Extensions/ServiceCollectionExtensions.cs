@@ -14,6 +14,7 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<LimitesPresenter>();
         services.AddScoped<PlanoPresenter>();
+        services.AddScoped<HistoricoPresenter>();
 
         services.AddMediatR(cfg =>
             cfg.RegisterServicesFromAssembly(typeof(Application.AssemblyMarker).Assembly));

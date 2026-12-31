@@ -8,6 +8,7 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) — [ADR 008](
 
 - Planos identificados por nome único (`minimo`, `padrao`, `maximo`), com os limites na própria oferta
 - Uma assinatura por usuário, apontando para o plano; limites efetivos = limites do plano
+- Histórico de vigência de planos por usuário e de limites por plano
 - Persistência em **PostgreSQL** / Cloud SQL
 - Sem object storage, FFmpeg, e-mail ou Pub/Sub
 - **Sem smoke próprio** — smoke via orquestração e2e
@@ -21,6 +22,7 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) — [ADR 008](
 | `POST` | `/system/assinatura/assinaturas` | `X-Service-Key` (`201` cria no `minimo`; `200` se já existe) |
 | `PUT` | `/system/assinatura/assinaturas/{userId}` | `X-Service-Key` (`201` cria no plano do body; `200` troca o plano; `404` plano inexistente) |
 | `GET` | `/system/assinatura/limites/{userId}` | `X-Service-Key` (`200` limites do plano; `404` sem assinatura) |
+| `GET` | `/system/assinatura/historico/{userId}?meses=12` | `X-Service-Key` (`200` plano e `maxUploadMbMes` por mês em UTC, do mais recente ao mais antigo; `meses` de 1 a 12, senão `400`; `404` sem assinatura) |
 | `GET` | `/system/assinatura/planos` | `X-Service-Key` (array completo, sem paginação) |
 | `GET` | `/system/assinatura/planos/{nome}` | `X-Service-Key` (`200`; `404` se não existir) |
 | `POST` | `/system/assinatura/planos` | `X-Service-Key` (`201`; `409` se o nome já existir; `400` se limite inválido) |
@@ -31,10 +33,10 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) — [ADR 008](
 
 | Peça | Papel |
 |------|--------|
-| `src/Domain` | `Plano`, `Assinatura` |
+| `src/Domain` | `Plano`, `Assinatura`, `PlanoVigencia`, `AssinaturaVigencia` |
 | `src/Application` | Casos de uso MediatR |
 | `src/Infrastructure` | EF Core, migrations, seed |
-| `src/Api` | Health, Swagger, SystemApi (`assinaturas`, `limites`, `planos`) |
+| `src/Api` | Health, Swagger, SystemApi (`assinaturas`, `limites`, `historico`, `planos`) |
 | `docs/modelo-de-dados.md` | ER e seed dos planos |
 | `tests/UnitTests` | Gate Coverlet ≥ 80% line/branch |
 | `tests/IntegrationTests` | HTTP + Testcontainers Postgres |
@@ -42,7 +44,7 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) — [ADR 008](
 | `k8s/` | Deployment (SQL proxy + Datadog), Service ClusterIP, HPA, KSA — **sem** HTTPRoute público |
 | `Dockerfile` | Multi-stage .NET 8 + secret NuGet BuildKit |
 | `docker-compose.yml` | Postgres 16 + API (profile `app`) |
-| `docs/requestly/` | Collection Requestly (health, assinaturas, limites, planos) |
+| `docs/requestly/` | Collection Requestly (health, assinaturas, limites, histórico, planos) |
 | `.github/workflows/` | CI `ci-dotnet` + `ci-terraform` no PR; SonarCloud também no `push` da `main`; `build-push`; `deploy` / `tf-apply` / `tf-destroy` manuais |
 
 ## Local

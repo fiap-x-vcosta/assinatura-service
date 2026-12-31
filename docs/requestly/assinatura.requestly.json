@@ -17,7 +17,7 @@
         }
       },
       "rank": "a0",
-      "description": "Health, assinaturas, limites e CRUD de planos. Variáveis: assinaturaBaseUrl e serviceAuthKey. Sem rota pública GCP — smoke canônico via e2e."
+      "description": "Health, assinaturas, limites, histórico e CRUD de planos. Variáveis: assinaturaBaseUrl e serviceAuthKey. Sem rota pública GCP — smoke canônico via e2e."
     },
     {
       "id": "a1800001-0000-4000-8000-000000000010",
@@ -402,6 +402,54 @@
       },
       "rank": "a4",
       "description": "204 se não houver assinante; 409 se houver."
+    },
+    {
+      "id": "a1800001-0000-4000-8000-000000000050",
+      "name": "05-historico",
+      "type": "collection",
+      "parentId": "a1800001-0000-4000-8000-000000000001",
+      "deleted": false,
+      "data": {
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a4",
+      "description": "Plano e volume mensal por mês em UTC (X-Service-Key). Meses encerrados não mudam após troca de plano."
+    },
+    {
+      "id": "a1800001-0000-4000-8000-000000000051",
+      "name": "GET historico",
+      "type": "api",
+      "parentId": "a1800001-0000-4000-8000-000000000050",
+      "deleted": false,
+      "data": {
+        "type": "http",
+        "request": {
+          "url": "{{assinaturaBaseUrl}}/system/assinatura/historico/11111111-1111-1111-1111-111111111111?meses=12",
+          "method": "GET",
+          "headers": [
+            {
+              "id": 1,
+              "key": "X-Service-Key",
+              "value": "{{serviceAuthKey}}",
+              "isEnabled": true,
+              "description": ""
+            }
+          ],
+          "queryParams": [],
+          "pathVariables": [],
+          "body": {
+            "contentType": "none"
+          },
+          "contentType": "none"
+        },
+        "auth": {
+          "type": "inherit"
+        }
+      },
+      "rank": "a0",
+      "description": "meses de 1 a 12 (padrão 12). 404 sem assinatura."
     }
   ],
   "environments": [],

@@ -10,6 +10,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     public DbSet<Assinatura> Assinaturas => Set<Assinatura>();
 
+    public const string VigenciaId = "Id";
+
+    public DbSet<AssinaturaVigencia> AssinaturaVigencias => Set<AssinaturaVigencia>();
+
+    public DbSet<PlanoVigencia> PlanoVigencias => Set<PlanoVigencia>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -59,5 +65,27 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         assinaturas.Property(a => a.CriadaEm).IsRequired();
         assinaturas.Property(a => a.AtualizadaEm).IsRequired();
         assinaturas.HasOne<Plano>().WithMany().HasForeignKey(a => a.Plano).OnDelete(DeleteBehavior.Restrict);
+
+        var assinaturaHistorico = modelBuilder.Entity<AssinaturaVigencia>();
+        assinaturaHistorico.ToTable("assinatura_historico");
+        assinaturaHistorico.Property<long>(VigenciaId).ValueGeneratedOnAdd();
+        assinaturaHistorico.HasKey(VigenciaId);
+        assinaturaHistorico.Property(v => v.UserId).IsRequired();
+        assinaturaHistorico.Property(v => v.Plano).HasMaxLength(Plano.NomeMaxLength).IsRequired();
+        assinaturaHistorico.Property(v => v.Desde).IsRequired();
+        assinaturaHistorico.HasIndex(v => new { v.UserId, v.Desde });
+
+        var planoHistorico = modelBuilder.Entity<PlanoVigencia>();
+        planoHistorico.ToTable("plano_historico");
+        planoHistorico.Property<long>(VigenciaId).ValueGeneratedOnAdd();
+        planoHistorico.HasKey(VigenciaId);
+        planoHistorico.Property(v => v.Plano).HasMaxLength(Plano.NomeMaxLength).IsRequired();
+        planoHistorico.Property(v => v.MaxUploadMbMes).IsRequired();
+        planoHistorico.Property(v => v.MaxVideoMb).IsRequired();
+        planoHistorico.Property(v => v.MaxZipsRetidosMb).IsRequired();
+        planoHistorico.Property(v => v.MaxRetencaoDias).IsRequired();
+        planoHistorico.Property(v => v.ClassePrioridade).IsRequired();
+        planoHistorico.Property(v => v.Desde).IsRequired();
+        planoHistorico.HasIndex(v => new { v.Plano, v.Desde });
     }
 }

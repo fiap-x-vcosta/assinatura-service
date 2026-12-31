@@ -14,10 +14,10 @@ Bounded context de planos, assinaturas e limites do sistema FIAP X. Org [`fiap-x
 
 | Peça | Papel |
 |------|--------|
-| `src/Domain` | `Plano`, `Assinatura` |
+| `src/Domain` | `Plano`, `Assinatura`, `PlanoVigencia`, `AssinaturaVigencia` |
 | `src/Application` | Casos de uso MediatR + ports |
 | `src/Infrastructure` | EF Core |
-| `src/Api` | Health, Swagger; Controllers `SystemApi/` (`assinaturas`, `limites`, `planos`) |
+| `src/Api` | Health, Swagger; Controllers `SystemApi/` (`assinaturas`, `limites`, `historico`, `planos`) |
 | `tests/UnitTests` | Unitários (gate Coverlet 80% line/branch por assembly) |
 | `tests/IntegrationTests` | HTTP + Testcontainers Postgres |
 | `docs/modelo-de-dados.md` | ER + seed |
